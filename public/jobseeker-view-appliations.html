@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Applications</title>
+</head>
+<body>
+    <h2>My Job Applications</h2>
+    <table border="1">
+        <tr>
+            <th>Job Title</th>
+            <th>Status</th>
+        </tr>
+        <tbody id="applications-table"></tbody>
+    </table>
+
+    <script>
+        fetch("../backend/user-view-applications.php")
+            .then(response => response.json())
+            .then(data => {
+                let table = document.getElementById("applications-table");
+                data.forEach(application => {
+                    let row = table.insertRow();
+                    row.insertCell(0).textContent = application.title;
+                    row.insertCell(1).textContent = application.status;
+                });
+            });
+    </script>
+</body>
+</html>

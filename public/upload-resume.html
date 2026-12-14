@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload Resume</title>
+</head>
+<body>
+    <h2>Upload Your Resume</h2>
+    <form id="resume-form" enctype="multipart/form-data">
+        <input type="file" id="resume" accept=".pdf,.doc,.docx">
+        <button type="submit">Upload</button>
+    </form>
+
+    <script>
+        document.getElementById("resume-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let formData = new FormData();
+            formData.append("resume", document.getElementById("resume").files[0]);
+
+            fetch("../backend/upload-resume.php", {
+                method: "POST",
+                body: formData
+            }).then(response => response.text()).then(data => alert(data));
+        });
+    </script>
+</body>
+</html>

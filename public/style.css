@@ -1,0 +1,39 @@
+body {
+    font-family: 'Arial', sans-serif;
+    text-align: center;
+}
+
+header {
+    background: #333;
+    color: white;
+    padding: 10px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin: 10px;
+}
+
+.hero {
+    background-image: url('path/to/your/hero-image.jpg'); /* Add a background image */
+    background-size: cover;
+    background-position: center;
+}
+
+.card {
+    transition: transform 0.2s;
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+footer {
+    background-color: #f8f9fa;
+}
+
+blockquote-footer {
+    font-size: 0.9em;
+    color: #6c757d;
+}

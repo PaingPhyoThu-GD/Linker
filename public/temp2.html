@@ -1,0 +1,88 @@
+<?php
+session_start();
+include 'db.php';
+
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'job_seeker') {
+    echo json_encode(["status" => "error", "message" => "Unauthorized access"]);
+    exit();
+}
+
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $user_id = $_SESSION['user_id'];
+    
+    // Sanitize inputs
+    $full_name = filter_var(trim($_POST['full_name']), FILTER_SANITIZE_STRING);
+    $title = filter_var(trim($_POST['title']), FILTER_SANITIZE_STRING);
+    $email = filter_var(trim($_POST['email']), FILTER_SANITIZE_EMAIL);
+    $phone = filter_var(trim($_POST['phone']), FILTER_SANITIZE_STRING);
+    $location = filter_var(trim($_POST['location']), FILTER_SANITIZE_STRING);
+    //$skills = filter_var(trim($_POST['skills']), FILTER_SANITIZE_STRING);
+   // $experience = filter_var(trim($_POST['experience']), FILTER_SANITIZE_STRING);
+   // $education = filter_var(trim($_POST['education']), FILTER_SANITIZE_STRING);
+
+    try {
+        $conn->begin_transaction();
+
+        // Update users table
+        $stmt1 = $conn->prepare("
+            UPDATE users 
+            SET name = ?, email = ?
+            WHERE id = ? AND role = 'job_seeker'
+        ");
+        $stmt1->bind_param("ssi", $full_name, $email, $user_id);
+        $stmt1->execute();
+
+        // Check if jobseeker profile exists
+        $check = $conn->prepare("SELECT user_id FROM jobseeker_profiles WHERE user_id = ?");
+        $check->bind_param("i", $user_id);
+        $check->execute();
+        $result = $check->get_result();
+
+        if ($result->num_rows > 0) {
+            // Update existing profile
+            $stmt2 = $conn->prepare("
+                UPDATE jobseeker_profiles 
+                SET title = ?, phone = ?, location = ?, 
+                    skills = ?, experience = ?, education = ?
+                WHERE user_id = ?
+            ");
+            $stmt2->bind_param("ssssssi", 
+                $title, $phone, $location,
+                $skills, $experience, $education, 
+                $user_id
+            );
+        } else {
+            // Insert new profile
+            $stmt2 = $conn->prepare("
+                INSERT INTO jobseeker_profiles 
+                (user_id, title, phone, location, skills, experience, education)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ");
+            $stmt2->bind_param("issssss", 
+                $user_id, $title, $phone, $location,
+                $skills, $experience, $education
+            );
+        }
+        
+        $stmt2->execute();
+        $conn->commit();
+
+        echo json_encode([
+            "status" => "success",
+            "message" => "Profile updated successfully"
+        ]);
+
+    } catch (Exception $e) {
+        $conn->rollback();
+        echo json_encode([
+            "status" => "error",
+            "message" => "Error updating profile: " . $e->getMessage()
+        ]);
+    } finally {
+        if (isset($stmt1)) $stmt1->close();
+        if (isset($stmt2)) $stmt2->close();
+        if (isset($check)) $check->close();
+        $conn->close();
+    }
+}
+?> 

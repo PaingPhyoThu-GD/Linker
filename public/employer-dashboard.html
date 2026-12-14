@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employer Dashboard | Linker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F9FAFB;
+            color: #1F2937;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Navigation Bar (Fallback Style) */
+        .navbar {
+            background: #1F2937;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0;
+        }
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #fff !important;
+        }
+        .navbar-nav .nav-link {
+            color: #fff;
+            font-weight: 500;
+            padding: 10px 15px;
+            transition: color 0.3s ease;
+        }
+        .navbar-nav .nav-link:hover {
+            color: #4F46E5;
+        }
+        .notification-badge {
+            position: relative;
+            top: -8px;
+            right: 5px;
+            font-size: 0.7rem;
+            padding: 0.25em 0.6em;
+            background: #EF4444;
+            border-radius: 50%;
+        }
+
+        /* Header Section */
+        .dashboard-hero {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.5), rgba(124, 58, 236, 0.3)),
+                        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c') no-repeat center center / cover;
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            animation: fadeInDown 0.8s ease-out;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .dashboard-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        .dashboard-hero .container {
+            position: relative;
+            z-index: 2;
+        }
+        .dashboard-hero h1 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .dashboard-hero p {
+            color: #D1D5DB;
+            font-weight: 300;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+
+        /* Dashboard Container */
+        .dashboard-container {
+            padding: 0 15px;
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-card h5 {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.75rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4F46E5;
+            margin-bottom: 1rem;
+        }
+        .dashboard-card .btn {
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .dashboard-card .btn-primary {
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            border: none;
+            color: #fff;
+        }
+        .dashboard-card .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+        }
+
+        /* Action Card */
+        .action-card {
+            background: linear-gradient(135deg, #4F46E5, #7C3AED);
+            color: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            text-decoration: none;
+            display: block;
+        }
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.2);
+            color: #fff;
+        }
+        .action-card h5 {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .action-card p {
+            font-weight: 300;
+            margin-bottom: 0;
+        }
+
+        /* Posted Jobs Section */
+        .posted-jobs .dashboard-card {
+            padding: 20px;
+        }
+        .posted-jobs h4 {
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 1.5rem;
+        }
+        .posted-jobs .job-card {
+            background: #fff;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .posted-jobs .job-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .posted-jobs .job-card h5 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #1A202C;
+        }
+        .posted-jobs .job-card .job-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #4F46E5;
+            margin-bottom: 0.25rem;
+        }
+        .posted-jobs .job-card .company {
+            font-size: 1rem;
+            color: #4A5568;
+            margin-bottom: 0.75rem;
+        }
+        .posted-jobs .job-card .badge {
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-right: 0.5rem;
+        }
+        .posted-jobs .job-card .type-badge {
+            background: #3B82F6;
+            color: #fff;
+        }
+        .posted-jobs .job-card .location-badge {
+            background: #9CA3AF;
+            color: #fff;
+        }
+        .posted-jobs .job-card .salary-badge {
+            background: #10B981;
+            color: #fff;
+        }
+        .posted-jobs .job-card .deadline-badge {
+            background: #34D399;
+            color: #fff;
+        }
+        .posted-jobs .job-card .badge i {
+            font-size: 1rem;
+        }
+        .posted-jobs .job-card .dropdown {
+            margin-left: auto;
+        }
+        .posted-jobs .dropdown-menu {
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .posted-jobs .dropdown-item {
+            transition: background 0.3s ease;
+        }
+        .posted-jobs .dropdown-item:hover {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+
+        /* Applications Section */
+        .applications .dashboard-card {
+            padding: 20px;
+        }
+        .applications h4 {
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 1.5rem;
+        }
+        .application-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        .application-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        .application-card h5 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .status-badge {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+        .status-dropdown {
+            border-radius: 12px;
+            padding: 8px 12px;
+            border: 1px solid #E5E7EB;
+            transition: all 0.3s ease;
+        }
+        .status-dropdown:focus {
+            border-color: #4F46E5;
+            box-shadow: 0 4px 15px rgba(79, 70, 229, 0.15);
+        }
+
+        /* Notification Badge (for Navbar) */
+        .notification-badge {
+            position: relative;
+            top: -8px;
+            right: 5px;
+            font-size: 0.7rem;
+            padding: 0.25em 0.6em;
+            background: #EF4444;
+            border-radius: 50%;
+        }
+        .dropdown-menu {
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+        .dropdown-item {
+            transition: background 0.3s ease;
+        }
+        .dropdown-item:hover {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+        .dropdown-item.unread {
+            background: #F1F5F9;
+            font-weight: 500;
+        }
+
+        /* Footer */
+        footer {
+            background: #1F2937;
+            color: #D1D5DB;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        footer a {
+            color: #D1D5DB;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        footer a:hover {
+            color: #4F46E5;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-hero h1 { font-size: 2rem; }
+            .dashboard-hero p { font-size: 1rem; }
+            .dashboard-hero { padding: 2rem 0; }
+            .dashboard-container { padding: 0 10px; }
+            .dashboard-card, .posted-jobs .dashboard-card, .applications .dashboard-card { padding: 20px; }
+            .job-card, .application-card { padding: 15px; }
+            .posted-jobs .row, .applications .row { margin: 0 -5px; }
+            .posted-jobs .col-md-4, .applications .col-md-12 { padding: 0 5px; }
+            .row.mb-4 .col-md-6 { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-link-45deg"></i> Linker
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell"></i>
+                        <span class="badge bg-danger notification-badge" id="notification-counter">0</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end p-2" id="notification-list" style="min-width: 300px;">
+                            <div id="notification-content">
+                                <li class="dropdown-item-text small">Loading notifications...</li>
+                            </div>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item small text-center" href="../public/notifications.html">View all notifications</a></li>
+                        </ul>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html" data-page="index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../public/post-job.php" data-page="post-job">
+                            <i class="bi bi-plus-circle"></i> Post Job
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="employer-dashboard.html" data-page="employer-dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="employer-profile.html" data-page="employer-profile">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../backend/logout.php">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard Hero Section -->
+    <header class="dashboard-hero">
+        <div class="container">
+            <h1>Employer Dashboard</h1>
+            <p>Manage your jobs and applications with ease.</p>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <div class="row mb-4">
+            <div class="col-md-6"><h2 class="visually-hidden">Employer Dashboard</h2></div>
+            <div class="col-md-6 text-md-end">
+                <a href="post-job.php" class="btn btn-primary mb-3"><i class="bi bi-plus-circle"></i> Post New Job</a>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row g-4 mb-5">
+            <!-- Post New Job Card -->
+            <div class="col-md-4">
+                <a href="post-job.php" class="action-card">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-plus-circle fs-1 me-3"></i>
+                        <div>
+                            <h5>Post New Job</h5>
+                            <p>Create a new job listing</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Active Jobs Card -->
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-briefcase fs-1 text-primary me-3"></i>
+                        <div>
+                            <h5>Active Jobs</h5>
+                            <div id="active-jobs-count" class="stat-number">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Applications Card -->
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center">
+                        <i class="bi bi-file-earmark-text fs-1 text-success me-3"></i>
+                        <div>
+                            <h5>Total Applications</h5>
+                            <div id="applications-count" class="stat-number">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Posted Jobs Section -->
+        <div class="posted-jobs">
+            <div class="dashboard-card">
+                <h4>Your Posted Jobs</h4>
+                <div id="posted-jobs-container" class="row g-3"></div>
+            </div>
+        </div>
+
+        <!-- Applications Overview -->
+        <div class="applications">
+            <div class="dashboard-card">
+                <h4>Recent Applications</h4>
+                <div id="applications-container"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2025 Linker. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize navigation and dashboard
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadNavigation();
+            loadNotifications();
+            loadDashboardData();
+        });
+
+        function loadNavigation() {
+            fetch('../backend/get-navigation.php')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Navigation data:', data); // Debug log
+                    const navContainer = document.getElementById('nav-container');
+                    if (navContainer) {
+                        fetch(`../nav_bar/${data.type}.html`)
+                            .then(navResponse => navResponse.text())
+                            .then(navHtml => {
+                                navContainer.innerHTML = navHtml;
+                                console.log('Navigation loaded successfully');
+                            })
+                            .catch(error => {
+                                console.error('Error loading navigation:', error);
+                                // Fallback navigation
+                                navContainer.innerHTML = `
+                                    <nav class="navbar navbar-expand-lg navbar-dark">
+                                        <div class="container">
+                                            <a class="navbar-brand" href="index.html"><i class="bi bi-link-45deg"></i> Linker</a>
+                                            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                                                <span class="navbar-toggler-icon"></span>
+                                            </button>
+                                            <div class="collapse navbar-collapse" id="navbarNav">
+                                                <ul class="navbar-nav ms-auto">
+                                                    <li class="nav-item dropdown">
+                                                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                                            <i class="bi bi-bell"></i>
+                                                            <span class="badge bg-danger notification-badge" id="notification-counter">0</span>
+                                                        </a>
+                                                        <ul class="dropdown-menu dropdown-menu-end p-2" id="notification-list" style="min-width: 300px;">
+                                                            <div id="notification-content">
+                                                                <li class="dropdown-item-text small">Loading notifications...</li>
+                                                            </div>
+                                                            <li><hr class="dropdown-divider"></li>
+                                                            <li><a class="dropdown-item small text-center" href="../public/notifications.html">View all notifications</a></li>
+                                                        </ul>
+                                                    </li>
+                                                    <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                                                    <li class="nav-item"><a class="nav-link" href="employer-dashboard.html">Dashboard</a></li>
+                                                    <li class="nav-item"><a class="nav-link" href="employer-profile.html">Profile</a></li>
+                                                    <li class="nav-item"><a class="nav-link" href="../backend/logout.php">Logout</a></li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </nav>
+                                `;
+                                loadNotifications(); // Load notifications for fallback
+                            });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching navigation data:', error);
+                    // Fallback execution
+                    const navContainer = document.getElementById('nav-container');
+                    navContainer.innerHTML = `
+                        <nav class="navbar navbar-expand-lg navbar-dark">
+                            <div class="container">
+                                <a class="navbar-brand" href="index.html"><i class="bi bi-link-45deg"></i> Linker</a>
+                                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                                    <span class="navbar-toggler-icon"></span>
+                                </button>
+                                <div class="collapse navbar-collapse" id="navbarNav">
+                                    <ul class="navbar-nav ms-auto">
+                                        <li class="nav-item dropdown">
+                                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                                <i class="bi bi-bell"></i>
+                                                <span class="badge bg-danger notification-badge" id="notification-counter">0</span>
+                                            </a>
+                                            <ul class="dropdown-menu dropdown-menu-end p-2" id="notification-list" style="min-width: 300px;">
+                                                <div id="notification-content">
+                                                    <li class="dropdown-item-text small">Loading notifications...</li>
+                                                </div>
+                                                <li><hr class="dropdown-divider"></li>
+                                                <li><a class="dropdown-item small text-center" href="../public/notifications.html">View all notifications</a></li>
+                                            </ul>
+                                        </li>
+                                        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="employer-dashboard.html">Dashboard</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="employer-profile.html">Profile</a></li>
+                                        <li class="nav-item"><a class="nav-link" href="../backend/logout.php">Logout</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </nav>
+                    `;
+                    loadNotifications(); // Load notifications for fallback
+                });
+        }
+
+        function loadDashboardData() {
+            // Load applications
+            fetch('../backend/employer-view-applications.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        displayApplications(data.applications);
+                        document.getElementById('applications-count').textContent = data.applications.length;
+                    } else {
+                        console.error('Applications error:', data);
+                        document.getElementById('applications-container').innerHTML = `
+                            <div class="alert alert-warning">Error loading applications: ${data.message}</div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Applications error:', error);
+                    document.getElementById('applications-container').innerHTML = `
+                        <div class="alert alert-warning">Failed to load applications. Please try again later.</div>
+                    `;
+                });
+                
+            // Load active jobs count
+            fetch('../backend/get-employer-jobs.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('active-jobs-count').textContent = data.jobs.length;
+                        displayPostedJobs(data.jobs);
+                    } else {
+                        console.error('Jobs error:', data);
+                        document.getElementById('posted-jobs-container').innerHTML = `
+                            <div class="alert alert-warning">Error loading jobs: ${data.message}</div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Jobs error:', error);
+                    document.getElementById('posted-jobs-container').innerHTML = `
+                        <div class="alert alert-warning">Failed to load jobs. Please try again later.</div>
+                    `;
+                });
+        }
+
+        // Display posted jobs
+        function displayPostedJobs(jobs) {
+            const container = document.getElementById('posted-jobs-container');
+            if (jobs.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-briefcase" style="font-size: 3rem; color: #6B7280;"></i>
+                        <h5 class="mt-3">No active job postings</h5>
+                        <p class="text-muted">Your posted jobs will appear here</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = jobs.map(job => `
+                <div class="col-md-4">
+                    <div class="job-card">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5 class="job-title">${job.title}</h5>
+                                <div class="company">${job.company}</div>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-link p-0" type="button" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical text-muted"></i>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="post-job.php?edit=${job.id}"><i class="bi bi-pencil me-2"></i>Edit</a></li>
+                                    <li><button class="dropdown-item text-danger" onclick="deleteJob(${job.id})"><i class="bi bi-trash me-2"></i>Delete</button></li>
+                                </ul>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-2">
+                            <span class="badge type-badge"><i class="bi ${getJobTypeIcon(job.type)}"></i> ${job.type}</span>
+                            <span class="badge location-badge"><i class="bi bi-geo-alt"></i> ${job.location}</span>
+                            <span class="badge salary-badge"><i class="bi bi-currency-dollar"></i> ${job.salary ? job.salary + ' MMK' : 'Not specified'}</span>
+                            <span class="badge deadline-badge"><i class="bi bi-calendar-event"></i> ${job.deadline ? 'Until ' + new Date(job.deadline).toLocaleDateString() : 'No deadline'}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getJobTypeIcon(type) {
+            const typeLC = type.toLowerCase();
+            switch(typeLC) {
+                case 'full-time': case 'fulltime': return 'bi-briefcase-fill';
+                case 'part-time': case 'parttime': return 'bi-clock-history';
+                case 'remote': return 'bi-laptop';
+                case 'freelance': return 'bi-person-workspace';
+                case 'contract': return 'bi-file-earmark-text';
+                case 'internship': return 'bi-mortarboard';
+                case 'temporary': return 'bi-calendar-event';
+                default: return 'bi-briefcase';
+            }
+        }
+
+        function deleteJob(jobId) {
+            if (confirm('Are you sure you want to delete this job?')) {
+                fetch(`../backend/delete-job.php?job_id=${jobId}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                            loadDashboardData();
+                        } else {
+                            alert(data.message);
+                        }
+                    })
+                    .catch(error => alert('Error deleting job'));
+            }
+        }
+
+        function displayApplications(applications) {
+            const container = document.getElementById('applications-container');
+            if (applications.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-4">
+                        <i class="bi bi-clipboard-x" style="font-size: 3rem; color: #6B7280;"></i>
+                        <h5 class="mt-3">No applications yet</h5>
+                        <p class="text-muted">Applications for your job postings will appear here</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = applications.map(app => `
+                <div class="application-card">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <h5>${app.job_title}</h5>
+                        <span class="badge ${getStatusBadgeClass(app.status)}">${app.status}</span>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-8">
+                            <p class="text-muted mb-2"><i class="bi bi-person me-2"></i>Applicant: ${app.applicant_name}</p>
+                            <p class="text-muted mb-2"><i class="bi bi-envelope me-2"></i>Email: ${app.applicant_email}</p>
+                            <div class="mt-3">
+                                <h6><i class="bi bi-file-text me-2"></i>Cover Letter:</h6>
+                                <p class="mb-0">${app.cover_letter ? app.cover_letter : 'No cover letter provided'}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex flex-column gap-2">
+                                <a href="view-profile.php?user_id=${app.user_id}" class="btn btn-outline-primary">
+                                    <i class="bi bi-person-badge me-2"></i>View Full Profile
+                                </a>
+                                <select class="form-select status-dropdown" onchange="updateStatus(${app.id}, this.value)">
+                                    <option value="pending" ${app.status === 'pending' ? 'selected' : ''}>Pending</option>
+                                    <option value="reviewing" ${app.status === 'reviewing' ? 'selected' : ''}>Reviewing</option>
+                                    <option value="accepted" ${app.status === 'accepted' ? 'selected' : ''}>Accepted</option>
+                                    <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>Rejected</option>
+                                </select>
+                                <div class="text-muted small"><i class="bi bi-clock-history me-1"></i>Applied: ${new Date(app.created_at).toLocaleDateString()}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusBadgeClass(status) {
+            switch(status) {
+                case 'pending': return 'bg-warning text-dark';
+                case 'reviewing': return 'bg-info text-dark';
+                case 'accepted': return 'bg-success';
+                case 'rejected': return 'bg-danger';
+                default: return 'bg-secondary';
+            }
+        }
+
+        function updateStatus(applicationId, newStatus) {
+            const select = event.target;
+            const originalValue = select.value;
+            select.disabled = true;
+            fetch('../backend/update-application-status.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `application_id=${applicationId}&status=${newStatus}`
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const toast = document.createElement('div');
+                    toast.className = 'alert alert-success position-fixed bottom-0 end-0 m-3';
+                    toast.style.zIndex = '1050';
+                    toast.innerHTML = `<i class="bi bi-check-circle me-2"></i>${data.message}`;
+                    document.body.appendChild(toast);
+                    setTimeout(() => toast.remove(), 3000);
+                    loadDashboardData();
+                } else {
+                    throw new Error(data.message || 'Failed to update status');
+                }
+            })
+            .catch(error => {
+                const toast = document.createElement('div');
+                toast.className = 'alert alert-danger position-fixed bottom-0 end-0 m-3';
+                toast.style.zIndex = '1050';
+                toast.innerHTML = `<i class="bi bi-exclamation-circle me-2"></i>${error.message}`;
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+                select.value = originalValue;
+            })
+            .finally(() => {
+                select.disabled = false;
+            });
+        }
+
+        function loadNotifications() {
+            console.log('Starting to load notifications...');
+            fetch('../backend/get-notification-fds.php')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Parsed data:', data);
+                    if (data.status === 'success') {
+                        console.log('Success - Unread count:', data.unread);
+                        console.log('Success - Notifications:', data.notifications);
+                        updateNotificationBadge(data.unread);
+                        populateNotifications(data);
+                    } else {
+                        console.error('Failed to load notifications:', data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                });
+        }
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notification-counter');
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function populateNotifications(data) {
+            const container = document.getElementById('notification-content');
+            if (!container) return;
+            if (!data.notifications || data.notifications.length === 0) {
+                container.innerHTML = '<li class="dropdown-item-text small text-muted">No notifications</li>';
+                return;
+            }
+            container.innerHTML = data.notifications.map(notification => `
+                <div class="dropdown-item ${notification.read_status == 0 ? 'unread' : ''}" 
+                     data-id="${notification.id}" 
+                     onclick="handleNotificationClick(${notification.id})">
+                    <div class="d-flex justify-content-between">
+                        <div>${notification.message}</div>
+                        ${notification.read_status == 0 ? '<span class="badge bg-danger" style="font-size: 0.6rem;">New</span>' : ''}
+                    </div>
+                    <div class="text-muted small">${notification.created_at}</div>
+                </div>
+            `).join('');
+        }
+
+        function handleNotificationClick(notificationId) {
+            fetch(`../backend/mark-notification-read.php?id=${notificationId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        loadNotifications();
+                    }
+                });
+            console.log('Notification clicked:', notificationId);
+        }
+    </script>
+</body>
+</html>

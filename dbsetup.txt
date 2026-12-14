@@ -1,0 +1,113 @@
+first step: build linker_db database in xampp phpmyadmin
+
+CREATE TABLE users (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password VARCHAR(255) NOT NULL,
+    role ENUM('employer', 'job_seeker') NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    preferences VARCHAR(255) NOT NULL,
+    resume VARCHAR(255) NULL,
+    skills TEXT NULL,
+    experience TEXT NULL,
+    portfolio VARCHAR(255) NULL
+);
+
+
+
+CREATE TABLE preferences (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    user_id INT(11) NOT NULL,
+    job_type VARCHAR(255) COLLATE utf8mb4_general_ci NOT NULL,
+    location VARCHAR(255) COLLATE utf8mb4_general_ci NOT NULL,
+    expected_salary DECIMAL(10,2) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE notifications (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    user_id INT(11) NULL,
+    message TEXT COLLATE utf8mb4_general_ci NULL,
+    is_read TINYINT(1) NOT NULL DEFAULT 0,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE messages (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    sender_id INT(11) NULL,
+    receiver_id INT(11) NULL,
+    message TEXT COLLATE utf8mb4_general_ci NULL,
+    sent_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE SET NULL,
+    FOREIGN KEY (receiver_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+
+CREATE TABLE jobs (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    employer_id INT(11) NOT NULL,
+    title VARCHAR(255) NOT NULL,
+    description TEXT NOT NULL,
+    location VARCHAR(255) DEFAULT NULL,
+    salary VARCHAR(50) DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    company VARCHAR(255) NOT NULL,
+    type ENUM ('Full-time', 'Part-time', 'Internship', 'Contract') NOT NULL,
+    PRIMARY KEY (id),
+    
+);
+
+
+CREATE TABLE saved_jobs (
+    id INT(11) AUTO_INCREMENT PRIMARY KEY,
+    user_id INT(11) NOT NULL,
+    job_id INT(11) NOT NULL,
+    date_saved DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+);
+
+
+CREATE TABLE interviews (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    employer_id INT(11) NOT NULL,
+    applicant_id INT(11) NOT NULL,
+    job_title VARCHAR(255) NOT NULL,
+    interview_date DATE NOT NULL,
+    interview_time TIME NOT NULL,
+    interview_location VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id),
+    FOREIGN KEY (employer_id) REFERENCES employers(id),  -- Assuming 'employers' table exists
+    FOREIGN KEY (applicant_id) REFERENCES applicants(id)   -- Assuming 'applicants' table exists
+);
+
+
+CREATE TABLE applications (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    job_id INT(11) NOT NULL,
+    user_id INT(11) NOT NULL,
+    cover_letter TEXT DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    status ENUM ('Pending', 'Accepted', 'Rejected') NOT NULL DEFAULT 'Pending',
+    shortlisted TINYINT(1) DEFAULT 0,
+    interview_date DATETIME DEFAULT NULL,
+    date_applied DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP(),
+    PRIMARY KEY (id),
+    FOREIGN KEY (job_id) REFERENCES jobs(id),       
+    FOREIGN KEY (user_id) REFERENCES users(id)     
+);
+
+
+CREATE TABLE admins (
+    id INT(11) NOT NULL AUTO_INCREMENT,
+    username VARCHAR(50) NOT NULL UNIQUE,  -- Added UNIQUE constraint
+    password VARCHAR(255) NOT NULL,
+    PRIMARY KEY (id)
+);

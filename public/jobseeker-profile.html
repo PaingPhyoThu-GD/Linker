@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Seeker Profile | Linker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        :root {
+            --primary-color: #0061f2;
+            --secondary-color: #6c757d;
+            --success-color: #00ac69;
+            --border-radius: 0.75rem;
+            --transition: all 0.3s ease;
+        }
+
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .profile-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #00a6e8 100%);
+            color: white;
+            padding: 3rem 0;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-header::before {
+            display: none;
+        }
+
+        .profile-img-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .profile-img {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            border: 5px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: var(--transition);
+            object-fit: cover;
+        }
+
+        .profile-img:hover {
+            transform: scale(1.05);
+        }
+
+        .upload-icon {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: white;
+            border-radius: 50%;
+            padding: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .upload-icon:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .card {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            margin-bottom: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.25rem 1.5rem;
+            border-radius: var(--border-radius) var(--border-radius) 0 0 !important;
+        }
+
+        .skill-badge {
+            background: #e9ecef;
+            color: #495057;
+            border-radius: 2rem;
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            display: inline-block;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .skill-badge:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .resume-box {
+            border: 2px dashed #dee2e6;
+            padding: 2rem;
+            text-align: center;
+            border-radius: var(--border-radius);
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .resume-box:hover {
+            border-color: var(--primary-color);
+            background: rgba(0,97,242,0.05);
+        }
+
+        .resume-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 1rem;
+        }
+
+        .form-control {
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e0e0e0;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(0,97,242,0.15);
+            border-color: var(--primary-color);
+        }
+
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #0056d6;
+            transform: translateY(-1px);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .experience-item, .education-item {
+            border-left: 3px solid var(--primary-color);
+            padding-left: 1.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .experience-item::before, .education-item::before {
+            content: '';
+            position: absolute;
+            left: -6px;
+            top: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .profile-header {
+                padding: 2rem 0;
+            }
+
+            .profile-img {
+                width: 140px;
+                height: 140px;
+            }
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navigation will be loaded here -->
+    <div id="nav-container"></div>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="container text-center">
+            <div class="profile-img-container mb-3">
+                <img src="../assets/img/download.png" alt="Profile" class="profile-img" id="profile-image">
+                <label for="profile-upload" class="upload-icon">
+                    <i class="bi bi-camera"></i>
+                </label>
+                <input type="file" id="profile-upload" hidden accept="image/*">
+            </div>
+            <h2 class="mb-1 fw-bold" id="display-name">John Doe</h2>
+            <p class="mb-0 opacity-75" id="display-title">Software Engineer</p>
+        </div>
+    </div>
+
+    <!-- Profile Content -->
+    <div class="container mb-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <!-- Personal Information -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="section-title">
+                            <i class="bi bi-person me-2"></i>Personal Information
+                        </h5>
+                        <button class="btn btn-primary btn-sm" onclick="toggleEdit('personal-info')">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form id="personal-info-form" enctype="multipart/form-data">
+                            <div class="mb-3">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" class="form-control" id="full-name" name="full_name" disabled>
+                            </div>
+
+                            <div class="mb-3" id="pfimg-input-block" style="display: none;">
+                                <label class="form-label">Profile Image</label>
+                                <input type="file" class="form-control" id="pfimg" name="pfimg" accept="image/*" disabled>
+                                <small class="form-text text-muted">Supported formats: JPG, PNG. Max size: 5MB</small>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Professional Title</label>
+                                <input type="text" class="form-control" id="title" name="title" disabled>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" id="email" name="email" disabled>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" id="phone" name="phone" disabled>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Location</label>
+                                <input type="text" class="form-control" id="location" name="location" disabled>
+                            </div>
+                            <div class="text-end" id="personal-info-buttons" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="cancelEdit('personal-info')">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Professional Information -->
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="section-title">
+                            <i class="bi bi-briefcase me-2"></i>Professional Information
+                        </h5>
+                        <button class="btn btn-primary btn-sm" onclick="toggleEdit('professional-info')">
+                            <i class="bi bi-pencil"></i> Edit
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <form id="professional-info-form">
+                            <div class="mb-3">
+                                <label class="form-label">Skills</label>
+                                <input type="text" class="form-control" id="skills" name="skills" 
+                                       placeholder="Add skills separated by commas" disabled>
+                                <div id="skills-container" class="mt-2"></div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Experience</label>
+                                <textarea class="form-control" id="experience" name="experience" 
+                                          rows="4" disabled></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Education</label>
+                                <textarea class="form-control" id="education" name="education" 
+                                          rows="4" disabled></textarea>
+                            </div>
+                            <div class="text-end" id="professional-info-buttons" style="display: none;">
+                                <button type="button" class="btn btn-secondary" onclick="cancelEdit('professional-info')">Cancel</button>
+                                <button type="submit" class="btn btn-primary">Save Changes</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Resume Upload -->
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="section-title">
+                            <i class="bi bi-file-earmark-text me-2"></i>Resume
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="resume-box" onclick="document.getElementById('resume').click()">
+                            <i class="bi bi-cloud-upload resume-icon"></i>
+                            <h5 class="mb-2">Upload Resume</h5>
+                            <p class="text-muted mb-0">Drag and drop or click to upload</p>
+                            <p class="text-muted mb-0">PDF, DOC, DOCX (Max 5MB)</p>
+                            <input type="file" id="resume" hidden accept=".pdf,.doc,.docx">
+                        </div>
+                        <div id="current-resume" class="mt-3 text-center"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Go Back to Dashboard Button -->
+    <div class="container mb-5">
+        <div class="row">
+            <div class="col-lg-8 mx-auto text-center">
+                <a href="job-seeker-dashboard.html" class="btn btn-primary btn-lg">
+                    <i class="bi bi-arrow-left me-2"></i>Go to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Load navigation based on user role
+    async function loadNavigation() {
+        try {
+            const response = await fetch('../backend/get-navigation.php');
+            const data = await response.json();
+            const navContainer = document.getElementById('nav-container');
+            
+            // Load the appropriate navigation file
+            const navResponse = await fetch(`../nav_bar/${data.type}.html`);
+            const navHtml = await navResponse.text();
+            navContainer.innerHTML = navHtml;
+        } catch (error) {
+            console.error('Error loading navigation:', error);
+        }
+    }
+
+    // Initialize navigation and profile
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadNavigation();
+        loadProfileData();
+    });
+
+    // Load profile data
+    function loadProfileData() {
+        fetch('../backend/get-jobseeker-profile.php')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    // Update display elements
+                    document.getElementById('display-name').textContent = data.profile.full_name;
+                    document.getElementById('display-title').textContent = data.profile.title;
+                    
+                    // Update form fields
+                    document.getElementById('full-name').value = data.profile.full_name;
+                    document.getElementById('title').value = data.profile.title;
+                    document.getElementById('email').value = data.profile.email;
+                    document.getElementById('phone').value = data.profile.phone;
+                    document.getElementById('location').value = data.profile.location;
+                    document.getElementById('skills').value = data.profile.skills.join(', ');
+                    document.getElementById('experience').value = data.profile.experience;
+                    document.getElementById('education').value = data.profile.education;
+                    document.getElementById('profile-image').src = data.profile.pfimg; // Set the logo path
+                       
+                    // Update skills display
+                    updateSkillsDisplay(data.profile.skills);
+                    
+                    // Update resume display
+                    if (data.profile.resume) {
+                        document.getElementById('current-resume').innerHTML = `<a href="../uploads/${data.profile.resume}" target="_blank">${data.profile.resume}</a>`;
+                    }
+                } 
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function updateSkillsDisplay(skills) {
+        const container = document.getElementById('skills-container');
+        container.innerHTML = '';
+        if (skills) {
+            skills.forEach(skill => {
+                const badge = document.createElement('span');
+                badge.className = 'skill-badge';
+                badge.textContent = skill.trim();
+                container.appendChild(badge);
+            });
+        }
+    }
+
+    function toggleEdit(section) {
+        const form = document.getElementById(`${section}-form`);
+        const inputs = form.querySelectorAll('input, select, textarea');
+        const buttons = document.getElementById(`${section}-buttons`);
+        const image = document.getElementById('pfimg-input-block');
+
+        inputs.forEach(input => input.disabled = false);
+        buttons.style.display = 'block';
+        image.style.display = 'block';
+    }
+
+    function cancelEdit(section) {
+        const form = document.getElementById(`${section}-form`);
+        const inputs = form.querySelectorAll('input, select, textarea');
+        const buttons = document.getElementById(`${section}-buttons`);
+        const image = document.getElementById('pfimg-input-block');
+
+        inputs.forEach(input => input.disabled = true);
+        buttons.style.display = 'none';
+        image.style.display = 'none';
+        location.reload();
+    }
+
+    // Handle form submissions
+    document.getElementById('personal-info-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        submitForm('personal-info');
+    });
+
+    document.getElementById('professional-info-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        submitForm('professional-info');
+    });
+
+    // Handle resume upload
+    document.getElementById('resume').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            // Validate file size
+            if (file.size > 5 * 1024 * 1024) {
+                alert('File is too large. Maximum size is 5MB.');
+                this.value = ''; // Clear the file input
+                return;
+            }
+
+            // Validate file type
+            const fileType = file.name.split('.').pop().toLowerCase();
+            if (!['pdf', 'doc', 'docx'].includes(fileType)) {
+                alert('Invalid file type. Only PDF, DOC, and DOCX files are allowed.');
+                this.value = ''; // Clear the file input
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('resume', file);
+
+            // Show loading state
+            const resumeBox = document.querySelector('.resume-box');
+            const originalContent = resumeBox.innerHTML;
+            resumeBox.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>';
+
+            fetch('../backend/upload-resume.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.text().then(text => {
+                    try {
+                        return JSON.parse(text);
+                    } catch (e) {
+                        console.error('Server response:', text);
+                        throw new Error('Invalid server response');
+                    }
+                });
+            })
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('current-resume').innerHTML = `
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            Resume uploaded successfully: 
+                            <a href="../uploads/resumes/${data.filename}" target="_blank">${file.name}</a>
+                        </div>`;
+                } else {
+                    throw new Error(data.message || 'Failed to upload resume');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('current-resume').innerHTML = `
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-circle me-2"></i>
+                        ${error.message}
+                    </div>`;
+            })
+            .finally(() => {
+                // Restore original content of resume box
+                resumeBox.innerHTML = originalContent;
+            });
+        }
+    });
+
+    function submitForm(section) {
+        const form = document.getElementById(`${section}-form`);
+        const formData = new FormData(form);
+        formData.append('form_type', section);
+
+        // Debug information
+        console.log('Submitting form:', section);
+        console.log('Form data entries:');
+        for (let pair of formData.entries()) {
+            console.log(pair[0] + ': ' + pair[1]);
+        }
+
+        fetch('../backend/update-jobseeker-profile.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            console.log('Response status:', response.status);
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            return response.text().then(text => {
+                console.log('Raw server response:', text);
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    console.error('Server response:', text);
+                    throw new Error('Invalid JSON response from server');
+                }
+            });
+        })
+        .then(data => {
+            console.log('Parsed response:', data);
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                console.error('Error response:', data);
+                alert(data.message || 'An error occurred while updating the profile');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the profile. Please check the console for details.');
+        });
+    }
+    </script>
+</body>
+</html>

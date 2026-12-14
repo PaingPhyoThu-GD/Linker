@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Registration | Linker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+        }
+        
+        .card {
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        footer {
+            background-color: #f8f9fa;
+        }
+        
+        h2 {
+            font-weight: bold;
+        }
+        
+        .btn-success {
+            background-color: #28a745;
+            border-color: #28a745;
+        }
+        
+        .btn-success:hover {
+            background-color: #218838;
+            border-color: #1e7e34;
+        }
+
+        .role-card {
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .role-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .role-card.selected {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .alert {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation will be loaded here -->
+    <div id="nav-container"></div>
+
+    <!-- Role Selection Section -->
+    <div class="container mt-5">
+        <h2 class="text-center mb-4">Complete Your Registration</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="alert alert-danger" id="error-alert" role="alert"></div>
+                
+                <div class="card p-4">
+                    <div class="text-center mb-4">
+                        <img id="user-picture" class="rounded-circle mb-3" width="80" height="80" alt="Profile Picture">
+                        <h4 id="user-name">Welcome!</h4>
+                        <p id="user-email" class="text-muted"></p>
+                    </div>
+                    
+                    <p class="text-center mb-4">Please select your role to complete your registration:</p>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="role-card text-center" data-role="job_seeker" onclick="selectRole(this, 'job_seeker')">
+                                <i class="bi bi-person-badge role-icon text-primary"></i>
+                                <h5>Job Seeker</h5>
+                                <p class="text-muted">I'm looking for job opportunities</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="role-card text-center" data-role="employer" onclick="selectRole(this, 'employer')">
+                                <i class="bi bi-building role-icon text-success"></i>
+                                <h5>Employer</h5>
+                                <p class="text-muted">I'm hiring and want to post jobs</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <input type="hidden" name="role" id="selected-role">
+                    <button type="button" id="continue-btn" class="btn btn-success w-100 mt-4" onclick="submitRole()" disabled>Continue</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 mt-5">
+        <p>&copy; 2025 Linker. All rights reserved.</p>
+        <ul class="list-inline">
+            <li class="list-inline-item"><a href="#">Privacy Policy</a></li>
+            <li class="list-inline-item"><a href="#">Terms of Service</a></li>
+        </ul>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+    // Load navigation based on user role
+    async function loadNavigation() {
+        try {
+            const response = await fetch('../backend/get-navigation.php');
+            const data = await response.json();
+            const navContainer = document.getElementById('nav-container');
+            
+            // Load the appropriate navigation file
+            const navResponse = await fetch(`../nav_bar/${data.type}.html`);
+            const navHtml = await navResponse.text();
+            navContainer.innerHTML = navHtml;
+        } catch (error) {
+            console.error('Error loading navigation:', error);
+        }
+    }
+
+    // Initialize navigation
+    document.addEventListener('DOMContentLoaded', async () => {
+        await loadNavigation();
+        loadUserInfo();
+        checkForErrors();
+    });
+    
+    // Check for error parameter in URL
+    function checkForErrors() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const error = urlParams.get('error');
+        
+        if (error) {
+            const errorAlert = document.getElementById('error-alert');
+            errorAlert.textContent = decodeURIComponent(error);
+            errorAlert.style.display = 'block';
+        }
+    }
+    
+    // Load user info from session
+    async function loadUserInfo() {
+        try {
+            const response = await fetch('../backend/get-google-user-info.php');
+            const data = await response.json();
+            
+            if (data.status === 'success') {
+                document.getElementById('user-name').textContent = `Welcome, ${data.name}!`;
+                document.getElementById('user-email').textContent = data.email;
+                document.getElementById('user-picture').src = data.picture || 'https://via.placeholder.com/80';
+            } else {
+                // Redirect to registration page if no Google session data
+                window.location.href = 'register.html';
+            }
+        } catch (error) {
+            console.error('Error loading user info:', error);
+            window.location.href = 'register.html';
+        }
+    }
+    
+    // Role selection
+    function selectRole(element, role) {
+        // Remove selected class from all role cards
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+        
+        // Add selected class to clicked card
+        element.classList.add('selected');
+        
+        // Store selected role in hidden input
+        document.getElementById('selected-role').value = role;
+        
+        // Enable continue button
+        document.getElementById('continue-btn').disabled = false;
+    }
+    
+    // Submit role via AJAX
+    function submitRole() {
+        const role = document.getElementById('selected-role').value;
+        
+        if (!role) {
+            alert('Please select a role to continue');
+            return;
+        }
+        
+        // Disable button to prevent multiple submissions
+        document.getElementById('continue-btn').disabled = true;
+        
+        fetch('../backend/complete-google-signup.php', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ role: role })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                window.location.href = data.redirect;
+            } else {
+                // Show error and re-enable button
+                const errorAlert = document.getElementById('error-alert');
+                errorAlert.textContent = data.message;
+                errorAlert.style.display = 'block';
+                document.getElementById('continue-btn').disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            const errorAlert = document.getElementById('error-alert');
+            errorAlert.textContent = 'An error occurred. Please try again.';
+            errorAlert.style.display = 'block';
+            document.getElementById('continue-btn').disabled = false;
+        });
+    }
+    </script>
+</body>
+</html> 

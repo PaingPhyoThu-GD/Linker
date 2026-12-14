@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Job Preferences</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h2>Set Your Job Preferences</h2>
+
+    <form id="preferences-form">
+        <input type="text" id="preferences" placeholder="Enter job keywords (e.g., Developer, Manager)">
+        <button type="submit">Save</button>
+    </form>
+
+    <script>
+        document.getElementById("preferences-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let preferences = document.getElementById("preferences").value;
+
+            fetch("../backend/update-preferences.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `preferences=${preferences}`
+            }).then(() => alert("Preferences saved!"));
+        });
+    </script>
+</body>
+</html>

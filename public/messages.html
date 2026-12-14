@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Messages</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <h2>Messages</h2>
+    
+    <div id="message-box"></div>
+    
+    <form id="message-form">
+        <input type="text" id="receiver" placeholder="Recipient ID">
+        <input type="text" id="message" placeholder="Type a message">
+        <button type="submit">Send</button>
+    </form>
+
+    <script>
+        // Fetch messages
+        fetch("../backend/get-messages.php")
+            .then(response => response.json())
+            .then(data => {
+                let messageBox = document.getElementById("message-box");
+                data.forEach(msg => {
+                    let msgDiv = document.createElement("div");
+                    msgDiv.innerHTML = `<p><b>${msg.sender}:</b> ${msg.message}</p>`;
+                    messageBox.appendChild(msgDiv);
+                });
+            });
+
+        // Send message
+        document.getElementById("message-form").addEventListener("submit", function(e) {
+            e.preventDefault();
+            let receiver = document.getElementById("receiver").value;
+            let message = document.getElementById("message").value;
+
+            fetch("../backend/send-message.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `receiver=${receiver}&message=${message}`
+            }).then(() => location.reload());
+        });
+    </script>
+</body>
+</html>

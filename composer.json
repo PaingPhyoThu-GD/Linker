@@ -1,0 +1,8 @@
+{
+    "require": {
+        "cboden/ratchet": "^0.4.4",
+        "php": ">=7.4",
+        "ext-json": "*",
+        "ext-mysqli": "*"
+    }
+}

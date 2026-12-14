@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Seeker Dashboard | Linker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F9FAFB;
+            color: #1F2937;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Header Section */
+        .dashboard-hero {
+            background: linear-gradient(135deg, rgba(79, 70, 229, 0.9), rgba(124, 58, 237, 0.7)),
+                    url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c') no-repeat center center / cover;
+            padding: 3rem 0;
+            text-align: center;
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            animation: fadeInDown 0.8s ease-out;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .dashboard-hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.2);
+            z-index: 1;
+        }
+        .dashboard-hero .container {
+            position: relative;
+            z-index: 2;
+        }
+        .dashboard-hero h1 {
+            color: #fff;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        .dashboard-hero p {
+            color: #D1D5DB;
+            font-weight: 300;
+            font-size: 1.1rem;
+            margin-bottom: 0;
+        }
+        /* Dashboard Container */
+        .dashboard-container {
+            padding: 0 15px;
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Dashboard Cards */
+        .dashboard-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .dashboard-card h5 {
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.75rem;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4F46E5;
+            margin-bottom: 1rem;
+        }
+        .dashboard-card .btn {
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .dashboard-card .btn-primary {
+            background: linear-gradient(90deg, #4F46E5, #7C3AED);
+            border: none;
+            color: #fff;
+        }
+        .dashboard-card .btn-primary:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.3);
+        }
+        .dashboard-card .btn-success {
+            background: linear-gradient(90deg, #10B981, #059669);
+            border: none;
+            color: #fff;
+        }
+        .dashboard-card .btn-success:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+        }
+        .dashboard-card .btn-warning {
+            background: linear-gradient(90deg, #F59E0B, #D97706);
+            border: none;
+            color: #fff;
+        }
+        .dashboard-card .btn-warning:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(245, 158, 11, 0.3);
+        }
+        .dashboard-card .btn-info {
+            background: linear-gradient(90deg, #06B6D4, #0891B2);
+            border: none;
+            color: #fff;
+        }
+        .dashboard-card .btn-info:hover {
+            transform: scale(1.03);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.3);
+        }
+
+        /* Bookmarks Section */
+        #bookmarked-jobs-section {
+            margin-top: 2rem;
+            animation: fadeInUp 0.8s ease-out;
+        }
+        #bookmarked-jobs {
+            padding-top: 1rem;
+        }
+        .bookmark-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 1rem;
+        }
+        .bookmark-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        .bookmark-card h5 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1F2937;
+            margin-bottom: 0.5rem;
+        }
+        .bookmark-card .badge {
+            background: #E0E7FF;
+            color: #4F46E5;
+            font-weight: 500;
+            padding: 6px 12px;
+            border-radius: 20px;
+            margin-right: 0.5rem;
+        }
+        .bookmark-card .btn-outline-primary {
+            border-color: #4F46E5;
+            color: #4F46E5;
+            border-radius: 12px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+        }
+        .bookmark-card .btn-outline-primary:hover {
+            background: #4F46E5;
+            color: #fff;
+        }
+        .bookmark-card .btn-outline-danger {
+            border-color: #EF4444;
+            color: #EF4444;
+            border-radius: 12px;
+            padding: 8px 20px;
+            transition: all 0.3s ease;
+        }
+        .bookmark-card .btn-outline-danger:hover {
+            background: #EF4444;
+            color: #fff;
+        }
+
+        /* Recent Activity */
+        .recent-activity {
+            background: #fff;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+            animation: fadeInUp 0.8s ease-out;
+        }
+        .recent-activity h4 {
+            font-weight: 700;
+            color: #1F2937;
+            margin-bottom: 1.5rem;
+        }
+        .recent-activity .badge {
+            font-size: 0.9rem;
+            padding: 6px 12px;
+            border-radius: 20px;
+        }
+
+        /* Footer */
+        footer {
+            background: #1F2937;
+            color: #D1D5DB;
+            padding: 20px 0;
+            text-align: center;
+            margin-top: auto;
+        }
+        footer a {
+            color: #D1D5DB;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        footer a:hover {
+            color: #4F46E5;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-hero h1 { font-size: 2rem; }
+            .dashboard-hero p { font-size: 1rem; }
+            .dashboard-hero { padding: 2rem 0; }
+            .dashboard-container { padding: 0 10px; }
+            .dashboard-card, .recent-activity { padding: 20px; }
+            .bookmark-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-link-45deg"></i> Linker
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="bi bi-bell"></i>
+                        <span class="badge bg-danger notification-badge" id="notification-counter">0</span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end p-2" id="notification-list" style="min-width: 300px;">
+                        <div id="notification-content">
+                            <li class="dropdown-item-text small">Loading notifications...</li>
+                        </div>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item small text-center" href="../public/notifications.html">View all notifications</a></li>
+                    </ul>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html" data-page="index">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../public/browse-jobs.html" data-page="browse-jobs">
+                            <i class="bi bi-search"></i> Browse Jobs
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="job-seeker-dashboard.html" data-page="job-seeker-dashboard">
+                            <i class="bi bi-speedometer2"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="jobseeker-profile.html" data-page="jobseeker-profile">
+                            <i class="bi bi-person-circle"></i> Profile
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="../backend/logout.php">
+                            <i class="bi bi-box-arrow-right"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    <!-- Dashboard Hero Section -->
+    <header class="dashboard-hero">
+        <div class="container">
+            <h1>Dashboard Overview</h1>
+            <p>Your personalized career hub.</p>
+        </div>
+    </header>
+
+    <!-- Dashboard Container -->
+    <div class="dashboard-container">
+        <div class="row g-4">
+            <!-- Applications Card -->
+            <div class="col-md-3">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-file-earmark-text fs-1 text-primary me-3"></i>
+                        <div>
+                            <h5>Applications</h5>
+                            <div id="applications-count" class="stat-number">-</div>
+                        </div>
+                    </div>
+                    <a href="job-seeker-applications.html" class="btn btn-primary">View Applications</a>
+                </div>
+            </div>
+
+            <!-- Active Jobs Card -->
+            <div class="col-md-3">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-briefcase fs-1 text-success me-3"></i>
+                        <div>
+                            <h5>Active Jobs</h5>
+                            <div id="active-jobs-count" class="stat-number">-</div>
+                        </div>
+                    </div>
+                    <a href="browse-jobs.html" class="btn btn-success">Browse Jobs</a>
+                </div>
+            </div>
+
+            <!-- Bookmarks Card -->
+            <div class="col-md-3">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-bookmark-star fs-1 text-warning me-3"></i>
+                        <div>
+                            <h5>Bookmarked Jobs</h5>
+                            <div id="bookmarks-count" class="stat-number">-</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleBookmarksSection()" class="btn btn-warning">View Bookmarks</button>
+                </div>
+            </div>
+
+            <!-- Profile Completion Card -->
+            <div class="col-md-3">
+                <div class="dashboard-card">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="bi bi-person-circle fs-1 text-info me-3"></i>
+                        <div>
+                            <h5>Profile Completion</h5>
+                            <div id="profile-completion" class="stat-number">-</div>
+                        </div>
+                    </div>
+                    <a href="jobseeker-profile.html" class="btn btn-info">Update Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bookmarked Jobs Section -->
+        <div id="bookmarked-jobs-section" class="row" style="display: none;">
+            <div class="col-12">
+                <div class="dashboard-card">
+                    <h4 class="mb-4">Bookmarked Jobs</h4>
+                    <div id="bookmarked-jobs">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="row">
+            <div class="col-12">
+                <div class="recent-activity">
+                    <h4>Recent Activity</h4>
+                    <div id="recent-activity">Loading...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>© 2025 Linker. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Load navigation based on user role
+        async function loadNavigation() {
+            try {
+                const response = await fetch('../backend/get-navigation.php');
+                const data = await response.json();
+                const navContainer = document.getElementById('nav-container');
+                const navResponse = await fetch(`../nav_bar/${data.type}.html`);
+                const navHtml = await navResponse.text();
+                navContainer.innerHTML = navHtml;
+            } catch (error) {
+                console.error('Error loading navigation:', error);
+            }
+        }
+
+        // Initialize navigation and dashboard
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadNotifications();
+            loadDashboardData();
+        });
+
+        function loadDashboardData() {
+            // Fetch applications count and recent activity
+            fetch('../backend/fetch-applications.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        updateDashboardStats(data.applications);
+                        displayRecentActivity(data.applications);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+
+            // Fetch active jobs count
+            fetch('../backend/browse-jobs.php')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('active-jobs-count').textContent = data.length;
+                })
+                .catch(error => console.error('Error:', error));
+                
+            // Fetch bookmarked jobs
+            fetch('../backend/fetch-bookmarks.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        document.getElementById('bookmarks-count').textContent = data.bookmarks.length;
+                        displayBookmarkedJobs(data.bookmarks);
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+                
+            // Fetch profile completion
+            fetch('../backend/get-jobseeker-profile.php')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        const completion = calculateProfileCompletion(data.profile);
+                        document.getElementById('profile-completion').textContent = completion + "%";
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function calculateProfileCompletion(profile) {
+            const completionCriteria = [
+                { field: 'full_name', weight: 5, check: (val) => val && val.trim() !== '' },
+                { field: 'title', weight: 5, check: (val) => val && val.trim() !== '' },
+                { field: 'email', weight: 15, check: (val) => val && val.trim() !== '' },
+                { field: 'phone', weight: 10, check: (val) => val && val.trim() !== '' },
+                { field: 'location', weight: 10, check: (val) => val && val.trim() !== '' },
+                { field: 'skills', weight: 15, check: (val) => val && val.length > 0 },
+                { field: 'experience', weight: 10, check: (val) => val && val.trim() !== '' },
+                { field: 'education', weight: 10, check: (val) => val && val.trim() !== '' },
+                { field: 'pfimg', weight: 5, check: (val) => val && val !== 'default.jpg' },
+                { field: 'resume', weight: 15, check: (val) => val && val.trim() !== '' }
+            ];
+            return completionCriteria.reduce((total, criterion) => total + (criterion.check(profile[criterion.field]) ? criterion.weight : 0), 0);
+        }
+        
+        function updateDashboardStats(applications) {
+            document.getElementById('applications-count').textContent = applications.length;
+        }
+
+        function displayRecentActivity(applications) {
+            const recentActivity = document.getElementById('recent-activity');
+            if (applications.length === 0) {
+                recentActivity.innerHTML = `<p class="text-muted">No recent activity to display</p>`;
+                return;
+            }
+            const recentApps = applications.slice(0, 5);
+            recentActivity.innerHTML = recentApps.map(app => `
+                <div class="d-flex align-items-center mb-3">
+                    <div class="me-3"><i class="bi bi-circle-fill text-${getStatusColor(app.status)}"></i></div>
+                    <div><h6 class="mb-0">${app.title}</h6><small class="text-muted">${app.date_applied}</small></div>
+                    <span class="ms-auto badge bg-${getStatusColor(app.status)}">${app.status}</span>
+                </div>
+            `).join('');
+        }
+        
+        function displayBookmarkedJobs(bookmarks) {
+            const bookmarkedJobs = document.getElementById('bookmarked-jobs');
+            if (bookmarks.length === 0) {
+                bookmarkedJobs.innerHTML = `<p class="text-muted">No bookmarked jobs to display</p>`;
+                return;
+            }
+            bookmarkedJobs.innerHTML = bookmarks.map(job => `
+                <div class="bookmark-card">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5>${job.title}</h5>
+                            <p class="mb-2">${job.company}</p>
+                            <p class="text-muted mb-2">${job.description.substring(0, 100)}...</p>
+                            <div class="mb-3">
+                                <span class="badge location-badge"><i class="bi bi-geo-alt"></i> ${job.location}</span>
+                                <span class="badge salary-badge"><i class="bi bi-currency-dollar"></i> ${job.salary} MMK</span>
+                                <span class="badge">${job.type}</span>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            <a href="apply-job.html?job_id=${job.id}" class="btn btn-outline-primary">Apply Now</a>
+                            <a href="view-job-detail.html?job_id=${job.id}" class="btn btn-outline-primary">View Details</a>
+                            <button onclick="removeBookmark(${job.id})" class="btn btn-outline-danger">Remove Bookmark</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusColor(status) {
+            switch(status.toLowerCase()) {
+                case 'accepted': return 'success';
+                case 'reviewing': return 'primary';
+                case 'rejected': return 'danger';
+                default: return 'warning';
+            }
+        }
+        
+        function toggleBookmarksSection() {
+            const section = document.getElementById('bookmarked-jobs-section');
+            section.style.display = section.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        async function removeBookmark(jobId) {
+            try {
+                const response = await fetch('../backend/toggle-bookmark.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ job_id: jobId })
+                });
+                const data = await response.json();
+                if (data.status === 'success') {
+                    loadDashboardData();
+                } else {
+                    alert(data.error || 'Failed to remove bookmark');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to remove bookmark');
+            }
+        }
+
+        function loadNotifications() {
+            console.log('Starting to load notifications...');
+            fetch('../backend/get-notification-fds.php')
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Parsed data:', data);
+                    if (data.status === 'success') {
+                        console.log('Success - Unread count:', data.unread);
+                        console.log('Success - Notifications:', data.notifications);
+                        updateNotificationBadge(data.unread);
+                        populateNotifications(data);
+                    } else {
+                        console.error('Failed to load notifications:', data);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading notifications:', error);
+                });
+        }
+
+        function updateNotificationBadge(count) {
+            const badge = document.getElementById('notification-counter');
+            if (badge) {
+                badge.textContent = count;
+                badge.style.display = count > 0 ? 'inline-block' : 'none';
+            }
+        }
+
+        function populateNotifications(data) {
+            const container = document.getElementById('notification-content');
+            if (!container) return;
+            if (!data.notifications || data.notifications.length === 0) {
+                container.innerHTML = '<li class="dropdown-item-text small text-muted">No notifications</li>';
+                return;
+            }
+            container.innerHTML = data.notifications.map(notification => `
+                <div class="dropdown-item ${notification.read_status == 0 ? 'unread' : ''}" 
+                     data-id="${notification.id}" 
+                     onclick="handleNotificationClick(${notification.id})">
+                    <div class="d-flex justify-content-between">
+                        <div>${notification.message}</div>
+                        ${notification.read_status == 0 ? '<span class="badge bg-danger" style="font-size: 0.6rem;">New</span>' : ''}
+                    </div>
+                    <div class="text-muted small">${notification.created_at}</div>
+                </div>
+            `).join('');
+        }
+
+        function handleNotificationClick(notificationId) {
+            fetch(`../backend/mark-notification-read.php?id=${notificationId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success') {
+                        loadNotifications();
+                    }
+                });
+            console.log('Notification clicked:', notificationId);
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            loadNavigation();
+            loadNotifications();
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>

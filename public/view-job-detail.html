@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Job Details | Linker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .job-header {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 3rem 0;
+            border-radius: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .job-details-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            background: white;
+        }
+
+        .employer-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            background: white;
+        }
+
+        .skill-badge {
+            background-color: #e0e7ff;
+            color: #3730a3;
+            margin: 0.25rem;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+        }
+
+        .company-size-badge {
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.5rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <!-- Navigation Bar -->
+    <div id="nav-container"></div>
+
+    <div class="container py-5">
+        <!-- Job Header -->
+        <div class="job-header text-center">
+            <h1 id="job-title" class="mb-3">Loading...</h1>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <span id="job-location" class="badge bg-light text-dark">
+                    <i class="bi bi-geo-alt"></i> <span class="location-text">Loading...</span>
+                </span>
+                <span id="job-type" class="badge bg-light text-dark">
+                    <i class="bi bi-clock"></i> <span class="type-text">Loading...</span>
+                </span>
+                <span id="job-salary" class="badge bg-success">
+                    <i class="bi bi-cash"></i> <span class="salary-text">Loading...</span>
+                </span>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Main Job Content -->
+            <div class="col-lg-8">
+                <div class="job-details-card">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h3>Job Details</h3>
+                        <span id="job-posted-date" class="text-muted small"></span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <h5 class="mb-3"><i class="bi bi-file-text"></i> Description</h5>
+                        <div id="job-description" class="text-muted"></div>
+                    </div>
+
+                    <!-- Requirements -->
+                    <div class="mb-4">
+                        <h5 class="mb-3"><i class="bi bi-list-check"></i> Requirements</h5>
+                        <div id="job-skills" class="d-flex flex-wrap"></div>
+                    </div>
+
+                    <!-- Experience & Deadline -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-award"></i> Experience</h5>
+                            <p id="job-experience" class="text-muted"></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5><i class="bi bi-calendar-x"></i> Deadline</h5>
+                            <p id="job-deadline" class="text-muted"></p>
+                        </div>
+                    </div>
+
+                    <!-- Apply Button -->
+                    <div class="text-center mt-4">
+                        <a id="apply-button" href="#" class="btn btn-primary btn-lg px-5">
+                            <i class="bi bi-send me-2"></i>Apply Now
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Employer Sidebar -->
+            <div class="col-lg-4">
+                <div class="employer-card sticky-top" style="top: 1rem;">
+                    <div class="text-center mb-4">
+                        <img id="employer-logo" src="../assets/img/download.png
+                        " 
+                             class="img-fluid rounded-circle border" 
+                             style="width: 120px; height: 120px; object-fit: cover;">
+                    </div>
+
+                    <h4 id="employer-name" class="text-center mb-3"></h4>
+                    <div class="text-center mb-3">
+                        <span id="company-size" class="company-size-badge small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5><i class="bi bi-building"></i> Industry</h5>
+                        <p id="employer-industry" class="text-muted mb-0"></p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5><i class="bi bi-info-circle"></i> About</h5>
+                        <p id="employer-about" class="text-muted"></p>
+                    </div>
+
+                    <div class="list-group">
+                        <a id="employer-website" href="#" target="_blank" 
+                           class="list-group-item list-group-item-action d-flex align-items-center">
+                            <i class="bi bi-globe me-2"></i>
+                            <span class="website-text">Company Website</span>
+                        </a>
+                        <div class="list-group-item">
+                            <i class="bi bi-telephone me-2"></i>
+                            <span id="employer-phone" class="text-muted"></span>
+                        </div>
+                        <div class="list-group-item">
+                            <i class="bi bi-geo-alt me-2"></i>
+                            <span id="employer-location"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Load navigation based on user role
+        async function loadNavigation() {
+            try {
+                const response = await fetch('../backend/get-navigation.php');
+                const data = await response.json();
+                const navContainer = document.getElementById('nav-container');
+                
+                // Load the appropriate navigation file
+                const navResponse = await fetch(`../nav_bar/${data.type}.html`);
+                const navHtml = await navResponse.text();
+                navContainer.innerHTML = navHtml;
+            } catch (error) {
+                console.error('Error loading navigation:', error);
+            }
+        }
+
+        let employer_id;
+        document.addEventListener('DOMContentLoaded', async () => {
+            // Load navigation first
+            await loadNavigation();
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const jobId = urlParams.get('job_id');
+            
+            if (!jobId) {
+                window.location.href = 'browse-jobs.php';
+                return;
+            }
+               
+
+                // Populate job data
+                await fetch(`../backend/get-job-faj.php?job_id=${jobId}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === 'success' && data.job) {
+                        const job = data.job;
+                        employer_id = job.employer_id;
+                        
+                        document.getElementById('job-title').textContent = job.title;
+                        document.querySelector('.location-text').textContent = job.location;
+                        document.querySelector('.type-text').textContent = job.type;
+                        document.getElementById('job-description').textContent = job.description;
+                        
+                        let exp = "No Experience required";
+                        switch (job.experience_level) {
+                            case "Some Experience":
+                                exp = "Some Experience (6 months–1 year) required";
+                                break;
+                            case "Experienced":
+                                exp = "Experienced (1–3 years) required";
+                                break;
+                            case "Highly Experienced":
+                                exp = "Highly Experienced (3+ years) required";
+                                break;
+                            case "Expert": 
+                                exp = "Expert (5+ years) required";
+                                break;
+                            default:
+                                break;
+                        }
+                        document.getElementById('job-experience').textContent = exp;
+                        document.getElementById('apply-button').href = `apply-job.html?job_id=${job.id}`;
+                        
+                        // Salary display
+                        const salaryElement = document.querySelector('.salary-text');
+                        if (job.salary) {
+                            salaryElement.textContent = `${job.salary.toLocaleString()} MMK`;
+                        } else {
+                            salaryElement.textContent = 'Negotiable';
+                        }
+                        
+                        // Deadline formatting
+                        const deadlineElement = document.getElementById('job-deadline');
+                        if (job.deadline) {
+                            const deadlineDate = new Date(job.deadline);
+                            deadlineElement.textContent = deadlineDate.toLocaleDateString('en-US', {
+                                year: 'numeric', month: 'long', day: 'numeric'
+                            });
+                        } else {
+                            deadlineElement.textContent = 'Open until filled';
+                        }
+
+                        // Posted date
+                        const postedDate = new Date(job.created_at);
+                        document.getElementById('job-posted-date').textContent = `Posted: ${postedDate.toLocaleDateString()}`;
+
+                        // Skills handling
+                        const skillsContainer = document.getElementById('job-skills');
+                        if (job.skills && job.skills.length > 0) {
+                            job.skills.split(', ').forEach(skill => {
+                                const badge = document.createElement('span');
+                                badge.className = 'skill-badge';
+                                badge.textContent = skill;
+                                skillsContainer.appendChild(badge);
+                            });
+                        } else {
+                            skillsContainer.innerHTML = '<p class="text-muted">No specific skills required</p>';
+                        }
+
+                        // Employer information
+                        document.getElementById('employer-name').textContent = job.employer_name;
+                        document.getElementById('company-size').textContent = job.company_size || 'Company size not specified';
+                        document.getElementById('employer-industry').textContent = job.industry || 'Industry not specified';
+                        document.getElementById('employer-about').textContent = job.company_description || 'No company description available.';
+                    } else {
+                        showError(data.error || "Job not found");
+                    }
+                })
+                .catch(error => {
+                    showError("Error loading job details");
+                });
+                fetch('../backend/get-employer-fjv.php?employer_id=' + employer_id)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.status === 'success') {
+                           
+                            employer=data.employer;
+                            // Employer information
+                            document.getElementById('employer-name').textContent = employer.company_name;
+                            document.getElementById('employer-industry').textContent = employer.industry || 'Not specified';
+                            document.getElementById('employer-about').textContent = employer.about || 'No company description available';
+                            document.getElementById('employer-phone').textContent = employer.phone || 'Not available';
+                            document.getElementById('employer-location').textContent = employer.location;
+                            document.getElementById('company-size').textContent = `${employer.company_size} employees`;
+
+                            // Website handling
+                            const websiteLink = document.getElementById('employer-website');
+                            if (employer.website) {
+                                websiteLink.href = employer.website;
+                                websiteLink.querySelector('.website-text').textContent = new URL(employer.website).hostname;
+                            } else {
+                                websiteLink.classList.add('disabled');
+                                websiteLink.querySelector('.website-text').textContent = 'No website';
+                            }
+
+                            // Company logo
+                            if (employer.logo) {
+                                document.getElementById('employer-logo').src = employer.logo || "../assets/img/download.png" ;
+                            }
+                        }
+                    })
+                    .catch(error => alert(error));
+                    //.catch(error => console.error('Error:', error));
+        } );       
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

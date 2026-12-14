@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+</head>
+<body>
+    <h2>Admin Dashboard</h2>
+    <h3>Users List</h3>
+    <table border="1">
+        <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Role</th>
+        </tr>
+        <tbody id="users-table"></tbody>
+    </table>
+
+    <h3>Generate Reports</h3>
+    <button onclick="window.location.href='../backend/generate-reports.php'">Download Reports</button>
+
+    <script>
+        fetch("../backend/get-users.php")
+            .then(response => response.json())
+            .then(data => {
+                let table = document.getElementById("users-table");
+                data.forEach(user => {
+                    let row = table.insertRow();
+                    row.insertCell(0).textContent = user.name;
+                    row.insertCell(1).textContent = user.email;
+                    row.insertCell(2).textContent = user.role;
+                });
+            });
+    </script>
+</body>
+</html>
